@@ -118,3 +118,8 @@ Also, I need a diagram useful to show the high-level system design.
 Ask me anything you consider to give the best answer.
 
 Answer to the question - We are implementing an MVP, so I expect you to make some recommendations based on similar software.
+
+## Promt 8
+
+related to the last diagram you did.
+I need a C4 diagram with a focus on the Core and AI Services.
