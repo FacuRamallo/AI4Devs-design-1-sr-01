@@ -63,52 +63,35 @@ FutureHire AI's intelligent features cover the entire recruitment spectrum:
 This encompasses the core functionalities of AI-Powered Resume Parsing, Skill Graph Analysis, and AI Matching (in Phase 2). The primary goal is to efficiently identify and match suitable candidates to open roles, moving beyond simple keyword matching to contextual understanding and skill mapping. This significantly reduces the manual effort in reviewing applications and shortlisting candidates.
 #### Use Case 1 Diagram
 
-```
-@startuml
-left to right direction
+```mermaid
+graph TD
+    Candidate["Candidate"] -->|"Applies for jobs and tracks application status via the portal."| UC_Portal
+    Recruiter["Recruiter"] -->|"Manages hiring processes, reviews candidates within the ATS."| UC_Workflow
+    HiringManager["Hiring Manager"] -->|"Evaluates candidates, provides feedback on applications."| UC_Workflow
+    Admin["Administrator"] -->|"Manages system configurations and integrations."| UC_Workflow
 
-actor "Candidate" as Candidate
-actor "Recruiter" as Recruiter
-actor "Hiring Manager" as HiringManager
-actor "Administrator" as Admin
-actor "External Systems" as ExternalSystems
+    subgraph "FutureHire AI System"
+        UC_Workflow["Recruitment Workflow Management"]
+        UC_Portal["Candidate Experience Portal Interaction"]
+        UC_JobPosting["Manage Job Postings"]
+        UC_CandidateDB["Handle Candidate Database"]
+        UC_Interviews["Coordinate Interviews"]
+        UC_AutoComm["Automate Candidate Communication"]
+        UC_Collaboration["Enable Real-time Collaboration"]
+        UC_Compliance["Manage Compliance"]
+        UC_Integrate["Integrate with External Systems"]
 
-rectangle "FutureHire AI System" {
-  usecase "Recruitment Workflow Management" as UC_Workflow
+        UC_Workflow --> UC_JobPosting
+        UC_Workflow --> UC_CandidateDB
+        UC_Workflow --> UC_Interviews
+        UC_Workflow --> UC_AutoComm
+        UC_Workflow --> UC_Collaboration
+        UC_Workflow --> UC_Compliance
+        UC_Workflow --> UC_Portal
+        UC_Workflow --> UC_Integrate
+    end
 
-  ' Sub-Use Cases for Workflow Management
-  usecase "Manage Job Postings" as UC_JobPosting
-  usecase "Handle Candidate Database" as UC_CandidateDB
-  usecase "Coordinate Interviews" as UC_Interviews
-  usecase "Automate Candidate Communication" as UC_AutoComm
-  usecase "Enable Real-time Collaboration" as UC_Collaboration
-  usecase "Manage Compliance" as UC_Compliance
-  usecase "Facilitate Candidate Portal Access" as UC_Portal
-
-  ' Core Includes for Main Use Case
-  UC_Workflow ..> UC_JobPosting : <<includes>>
-  UC_Workflow ..> UC_CandidateDB : <<includes>>
-  UC_Workflow ..> UC_Interviews : <<includes>>
-  UC_Workflow ..> UC_AutoComm : <<includes>>
-  UC_Workflow ..> UC_Collaboration : <<includes>>
-  UC_Workflow ..> UC_Compliance : <<includes>>
-  UC_Workflow ..> UC_Portal : <<includes>>
-
-  ' Shared Include for External Systems Integration
-  usecase "Integrate with External Systems" as UC_Integrate
-  UC_Workflow ..> UC_Integrate : <<includes>>
-}
-
-' Actor to Use Case Associations
-Recruiter -- UC_Workflow
-HiringManager -- UC_Workflow
-Candidate -- UC_Portal
-Admin -- UC_Workflow
-Admin -- UC_Integrate 
-
-' External Systems Interactions with the integration use case
-ExternalSystems -- UC_Integrate
-@enduml
+    ExternalSystems["External Systems"] -->|"Interacts with integration use case."| UC_Integrate
 ```
 
 ### Streamlined Recruitment Workflow Management
@@ -585,4 +568,47 @@ Rel(message_queue, assessment_platforms, "Exchanges data with", "Async API/Messa
 Rel(message_queue, job_boards, "Ingests applications from", "Async API/Message Exchange")
 
 @enduml
+```
+
+```mermaid
+graph TD
+    %% Define People (Actors)
+    recruiter["Recruiter"] -->|"Manages hiring processes, reviews candidates within the ATS."| futurehire_system
+    hiring_manager["Hiring Manager"] -->|"Evaluates candidates, provides feedback on applications."| futurehire_system
+    candidate["Candidate"] -->|"Applies for jobs and tracks application status via the portal."| futurehire_system
+
+    %% Define External Systems
+    job_boards["Job Boards"] -->|"External platforms like LinkedIn, Indeed, etc., for job advertising and application submission."| futurehire_system
+    hr_erp["HR / ERP Systems"] -->|"Company's existing HR/Enterprise Resource Planning systems for employee data."| futurehire_system
+    assessment_platforms["Assessment Platforms"] -->|"Third-party tools for skills assessments and candidate evaluations."| futurehire_system
+
+    %% Define the System Boundary for FutureHire AI
+    subgraph futurehire_system ["FutureHire AI System"]
+        frontend["Frontend (SPA/PWA - React/Vue.js)"] -->|"Provides web-based user interfaces for Recruiters, Hiring Managers, and Candidates."| api_gateway
+        api_gateway["API Gateway (AWS API Gateway)"] -->|"Routes API requests to backend services, handles authentication and authorization."| core_svc
+
+        subgraph "Core & AI Services"
+            core_svc["Core Business Logic Service (Python - FastAPI/Django)"] -->|"Manages users, job postings, applications, interviews, and communications."| rel_db
+            resume_parsing_svc["Resume Parsing Service (Python - ML Frameworks)"] -->|"Processes raw resumes, extracting and structuring candidate data using AI/ML models."| doc_storage
+            ai_matching_svc["AI Matching Service (Python - ML Frameworks)"] -->|"Matches candidates to job requirements, generates matching scores, and identifies best fits."| rel_db
+        end
+
+        subgraph "Data & Integration Containers"
+            message_queue["Event Bus / Message Queue (AWS SQS/SNS)"] -->|"Facilitates asynchronous communication between internal services and external systems."| hr_erp
+            rel_db["Relational Database (AWS RDS - PostgreSQL)"] -->|"Stores all structured operational data: users, jobs, applications, interviews, and communication logs."| core_svc
+            doc_storage["Document/Object Storage (AWS S3)"] -->|"Stores raw, unstructured documents like original resumes and other attachments."| resume_parsing_svc
+        end
+    end
+
+    %% Relationships between Containers and People/Systems
+    frontend -->|"Makes API calls to"| api_gateway
+    api_gateway -->|"Routes requests to"| core_svc
+    api_gateway -->|"Routes direct resume uploads to"| resume_parsing_svc
+    core_svc -->|"Publishes 'New Candidate/Job' events to"| message_queue
+    resume_parsing_svc -->|"Publishes 'Parsed Data' events to"| message_queue
+    ai_matching_svc -->|"Subscribes to 'Candidate/Job' events from"| message_queue
+    ai_matching_svc -->|"Updates application/candidate scores in"| core_svc
+    message_queue -->|"Exchanges data with"| hr_erp
+    message_queue -->|"Exchanges data with"| assessment_platforms
+    message_queue -->|"Ingests applications from"| job_boards
 ```
